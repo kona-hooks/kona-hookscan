@@ -1,0 +1,16 @@
+{
+  "name": "KONA HookScan (Beta v0.1.0)",
+  "short_name": "HookScan",
+  "description": "100% On-Device Fishing Hook Optical Identifier & ISO CR80 Card Caliper by KONA.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#071222",
+  "theme_color": "#071222",
+  "icons": [
+    {
+      "src": "assets/kona-logo.png",
+      "sizes": "288x125",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071222" />
+  <title>KONA HookScan (Beta v0.1.0) · Mobile Hook Identifier &amp; Optical Caliper</title>
+  <link rel="icon" href="assets/kona-logo.png" type="image/png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="vendor/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="app-stage">
+    <!-- Desktop Companion Prompt (shown >= 860px alongside live phone preview) -->
+    <aside class="desktop-companion" aria-label="Mobile companion prompt">
+      <div class="comp-badge">MOBILE-FIRST INSTRUMENT</div>
+      <h1 class="comp-title">Open KONA HookScan on Your Phone</h1>
+      <p class="comp-lead">
+        Built for one-handed phone camera scanning over flat white paper at the factory bench or buyer desk — 100% on-device CV with zero cloud uploads.
+      </p>
+
+      <div class="qr-card">
+        <div id="desktopQrWrap" class="qr-box" aria-label="QR code for mobile link"></div>
+        <div class="qr-meta">
+          <div class="qr-label">Scan with Phone Camera</div>
+          <div id="desktopUrlText" class="qr-url"></div>
+          <div class="qr-actions">
+            <button id="btnCopyLink" class="btn-primary btn-sm" type="button">Copy Mobile Link</button>
+            <span id="copyLinkFeedback" class="copy-inline hidden">Copied!</span>
+          </div>
+          <p id="localHostHint" class="local-hint hidden">
+            Localhost URL — use LAN IP or HTTPS domain to scan from phone.
+          </p>
+        </div>
+      </div>
+
+      <div class="comp-tips">
+        <div class="comp-tips-head">2 Ways to Scan (±2–5% Precision or Instant Match)</div>
+        <ol>
+          <li><strong>Quick Match (No Card):</strong> Snap just the hook on white paper for instant KONA SKU lookup.</li>
+          <li><strong>Measure + Match (Card):</strong> Place hook + <strong>Any Bank / ID / CR80 Card (85.6 × 54 mm)</strong> flat beside it at any angle, face-down for privacy.</li>
+          <li>Shoot overhead 20–30 cm parallel; enable <strong>Crop ROI</strong> if dark desk borders appear.</li>
+        </ol>
+      </div>
+
+      <div class="comp-sim-note">
+        Desktop Simulator Active &rarr; Test samples or upload photos in the mobile preview on the right.
+      </div>
+    </aside>
+
+    <!-- Primary Mobile-First App Shell -->
+    <div class="mobile-app">
+      <header class="app-bar">
+        <div class="brand-wrap">
+          <img src="assets/kona-logo.png" alt="KONA" class="brand-logo" />
+          <div class="brand-text">
+            <div class="brand-title">KONA HookScan <span class="badge-beta">BETA v0.1.0</span></div>
+            <div class="brand-sub"><span id="dbCount">118</span> Real SKUs · On-Device CV</div>
+          </div>
+        </div>
+        <a class="btn-oem-pill" href="https://www.konacn.com/oem-odm/" target="_blank" rel="noopener">OEM ↗</a>
+      </header>
+
+      <main class="mobile-content">
+        <!-- Camera Live Viewfinder (Full-screen scanner overlay) -->
+        <section id="cameraPanel" class="camera-panel hidden">
+          <div class="camera-hud-top">
+            <span class="cam-pill">OPTICAL SCANNER LIVE</span>
+            <button id="btnCloseCam" class="btn-cam-close" type="button">Close ✕</button>
+          </div>
+          <div class="camera-stage">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div class="camera-reticle" aria-hidden="true">
+              <span class="reticle-corner tl"></span>
+              <span class="reticle-corner tr"></span>
+              <span class="reticle-corner bl"></span>
+              <span class="reticle-corner br"></span>
+              <span id="reticleLeft" class="reticle-zone">ANY CARD · ANY ANGLE</span>
+              <span id="reticleRight" class="reticle-zone">HOOK · NO OVERLAP</span>
+            </div>
+          </div>
+          <div id="cameraGuideText" class="camera-guide-text">Place any card flat beside hook (any angle, no overlap) · 20–30 cm parallel</div>
+          <div class="camera-actions">
+            <button id="btnSnap" class="btn-shutter" type="button" aria-label="Capture and Analyze">
+              <span class="shutter-core"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 1. Edge-to-Edge Hero Optical Viewport (Above the Fold) -->
+        <section class="hero-viewport">
+          <div class="viewport-hud-bar">
+            <div class="head-toggles">
+              <label class="toggle-chip">
+                <input id="chkRoi" type="checkbox" />
+                <span>Crop ROI</span>
+              </label>
+              <button id="btnResetRoi" class="btn-mini hidden" type="button">Reset</button>
+              <label class="toggle-chip">
+                <input id="chkOverlay" type="checkbox" checked />
+                <span>Overlay</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="chkMask" type="checkbox" />
+                <span>Contour</span>
+              </label>
+            </div>
+            <span id="latencyBadge" class="latency-badge">CV: -- ms</span>
+          </div>
+
+          <div id="canvasDropZone" class="canvas-wrap">
+            <canvas id="viewportCanvas"></canvas>
+            <span class="vf-corner tl" aria-hidden="true"></span>
+            <span class="vf-corner tr" aria-hidden="true"></span>
+            <span class="vf-corner bl" aria-hidden="true"></span>
+            <span class="vf-corner br" aria-hidden="true"></span>
+            <div id="dropHint" class="drop-hint hidden">Drop hook photo here</div>
+          </div>
+
+          <div id="calStatusBanner" class="status-banner status-ok">
+            <span id="calStatusText">Initializing vision engine...</span>
+          </div>
+        </section>
+
+        <div class="feed-sections">
+
+        <!-- 2. Swipeable Quick Controls & Sample Strip -->
+        <section class="panel-card controls-card" aria-label="Calibration & samples">
+          <div id="modeSwitcher" class="mode-switch" role="tablist" aria-label="Scan mode">
+            <button class="mode-btn active" data-mode="measure" type="button" role="tab" aria-selected="true">Measure + Match (Card)</button>
+            <button class="mode-btn" data-mode="shape" type="button" role="tab" aria-selected="false">Quick Match (No Card)</button>
+          </div>
+
+          <div class="quick-grid">
+            <div id="refFieldWrap" class="ctrl-field">
+              <label class="ctrl-label" for="refSelect">Scale Ref</label>
+              <select id="refSelect" class="select-input">
+                <optgroup label="Global Card Standard (Recommended)">
+                  <option value="bank_card" selected>Any Bank / ID Card (85.6 mm)</option>
+                  <option value="kona_cr80">KONA CR80 Card (85.6 mm)</option>
+                </optgroup>
+                <optgroup label="Manual / Shape Only">
+                  <option value="manual">Manual 2-Point</option>
+                  <option value="none">No Ref (Shape)</option>
+                </optgroup>
+                <optgroup label="Optional Coins">
+                  <option value="euro">1 Euro (23.25 mm)</option>
+                  <option value="quarter">US Quarter (24.26 mm)</option>
+                  <option value="cny">1 CNY (25.00 mm)</option>
+                  <option value="gbp">UK £1 (23.43 mm)</option>
+                  <option value="jpy">100 Yen (22.60 mm)</option>
+                  <option value="aud">1 AUD (25.00 mm)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="ctrl-field">
+              <label class="ctrl-label" for="lightingSelect">Lighting</label>
+              <select id="lightingSelect" class="select-input">
+                <option value="adaptive">Auto Shadow-Fix</option>
+                <option value="global">Studio White</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="manualMmWrap" class="manual-mm hidden">
+            <label class="ctrl-label" for="manualMmInput">Manual Ref mm:</label>
+            <input id="manualMmInput" type="number" min="1" max="300" step="0.1" value="25.0" class="num-input" />
+          </div>
+
+          <div class="rail-label">Sample Photos (Tap to test):</div>
+          <div class="samples-strip" role="group" aria-label="Sample photos">
+            <button class="btn-chip active" data-sample="bank_card_h14401" type="button">H14401 + Bank Card</button>
+            <button class="btn-chip" data-sample="shadow_clutter" type="button">D12800 + Card/Shadow</button>
+            <button class="btn-chip" data-sample="ewg_card" type="button">Y10201 + KONA CR80</button>
+            <button class="btn-chip" data-sample="inline_quarter" type="button">H16401 + 25¢</button>
+            <button class="btn-chip" data-sample="raw_h11201" type="button">Raw H11201</button>
+          </div>
+        </section>
+
+        <!-- 3. Measured Geometry (2x2 KPIs) -->
+        <section class="panel-card">
+          <div class="card-head compact-head">
+            <div class="head-title">Measured Geometry</div>
+            <span class="mono-tag" id="scaleBadge">SCALE: -- px/mm</span>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Overall Length</div>
+              <div class="metric-val" id="valLength">-- mm</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Max Width / Bite</div>
+              <div class="metric-val" id="valWidth">-- mm</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Est. Hook Gap</div>
+              <div class="metric-val" id="valGap">-- mm</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">L / W Ratio &amp; Gauge</div>
+              <div class="metric-val small" id="valRatio">--</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Matched KONA Catalog SKUs -->
+        <section class="panel-card">
+          <div class="card-head compact-head">
+            <div class="head-title">Top KONA Matches</div>
+            <span class="mono-tag" id="poolBadge">118 SKUs</span>
+          </div>
+          <div id="categoryFilterBar" class="cat-pills" role="group" aria-label="Filter by hook category">
+            <button class="cat-pill active" data-cat="all" type="button">All</button>
+            <button class="cat-pill" data-cat="Circle Hooks" type="button">Circle Hooks</button>
+            <button class="cat-pill" data-cat="Inline Single" type="button">Inline Single</button>
+            <button class="cat-pill" data-cat="Carp & Freshwater" type="button">Carp &amp; Freshwater</button>
+            <button class="cat-pill" data-cat="Lure / EWG / Jig" type="button">Lure / EWG / Jig</button>
+            <button class="cat-pill" data-cat="Treble & Double" type="button">Treble &amp; Double</button>
+            <button class="cat-pill" data-cat="Fly Hooks" type="button">Fly Hooks</button>
+            <button class="cat-pill" data-cat="Saltwater & Octopus" type="button">Saltwater &amp; Octopus</button>
+          </div>
+          <div id="matchList" class="match-list"></div>
+        </section>
+
+        <!-- 5. Collapsible Threshold & Shooting Guide -->
+        <details class="panel-card shoot-guide">
+          <summary>Fine-Tune Threshold &amp; Mobile Shooting Tips</summary>
+          <div class="guide-body">
+            <div class="thresh-row">
+              <label class="ctrl-label" for="threshSlider">Threshold Bias:</label>
+              <input id="threshSlider" type="range" min="-40" max="40" step="2" value="0" class="range-input" />
+              <span id="threshVal" class="mono-val">0</span>
+            </div>
+            <ul>
+              <li><strong>Quick Match (No Card Needed):</strong> Switch to <em>Quick Match</em> above when you only want KONA SKU identification — just center the hook on white paper.</li>
+              <li><strong>Measure + Match (Any Card, Any Angle):</strong> Lay any bank, ID, or KONA CR80 card (<code>85.6 × 54 mm</code>) flat beside the hook at any orientation, face-down for privacy (100% on-device).</li>
+              <li><strong>Clean Framing:</strong> Keep card and hook separated on white paper, enable <strong>Crop ROI</strong> if desk edges appear, and leave <strong>Auto Shadow-Fix</strong> on.</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 6. One-Tap OEM Export -->
+        <section class="panel-card oem-card">
+          <div class="card-head compact-head">
+            <div class="head-title">OEM Inquiry Export</div>
+            <span class="mono-tag">sales@kona-hooks.com</span>
+          </div>
+          <p class="oem-desc">Beta v0.1.0 · Pure on-device optical estimate (±2–5% on flat paper). Confirm production tolerances with physical calipers before copying spec to WhatsApp or Email.</p>
+          <button id="btnCopySpec" class="btn-primary full" type="button">Copy OEM Matching Spec</button>
+          <div id="copyFeedback" class="copy-toast hidden">Copied formatted OEM spec to clipboard.</div>
+        </section>
+        </div>
+      </main>
+
+      <!-- Sticky Bottom Camera-First Shutter Dock -->
+      <nav class="bottom-dock" aria-label="Mobile camera actions">
+        <label class="dock-btn" for="fileInput">
+          <span>Album</span>
+          <input id="fileInput" type="file" accept="image/*" hidden />
+        </label>
+        <label class="dock-primary" for="cameraFileInput">
+          <svg class="cam-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          <span>Take Hook Photo</span>
+          <input id="cameraFileInput" type="file" accept="image/*" capture="environment" hidden />
+        </label>
+        <button id="btnCamera" class="dock-btn" type="button">Live</button>
+      </nav>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

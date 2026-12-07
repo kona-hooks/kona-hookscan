@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "KONA HookScan: Pure-Browser Fishing Hook Optical Identifier & ISO CR80 Card Caliper"
+message: "If you use this software or fishing hook silhouette reference dataset, please cite this repository."
+type: software
+authors:
+  - name: "JiangXi KONA Industrial Co., Ltd."
+    website: "https://www.konacn.com/"
+    city: "Nanchang"
+    country: CN
+repository-code: "https://github.com/kona-fishing-hooks/kona-hookscan"
+url: "https://www.konacn.com/oem-odm/"
+license: "MIT AND CC-BY-4.0"
+version: "0.1.0-beta"
+date-released: "2026-12-07"
+keywords:
+  - fishing-hooks
+  - computer-vision
+  - optical-measurement
+  - cr80-calibration
+  - client-side-cv
+  - oem-odm
