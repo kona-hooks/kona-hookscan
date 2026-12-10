@@ -8,7 +8,7 @@ Built and open-sourced by [**JiangXi KONA Industrial Co., Ltd.**](https://www.ko
 ![SKUs](https://img.shields.io/badge/reference_db-118_Real_KONA_SKUs-38bdf8)
 ![License](https://img.shields.io/badge/license-MIT_%26_CC--BY--4.0-slate)
 
-> **Live Web App (GitHub Pages)**: `https://kona-fishing-hooks.github.io/kona-hookscan/` *(after pushing and enabling Pages — see `GITHUB_PUBLISH_GUIDE_ZH.md`)*
+> **Live Web App (GitHub Pages)**: `https://kona-hooks.github.io/kona-hookscan/` *(after pushing and enabling Pages — see `GITHUB_PUBLISH_GUIDE_ZH.md`)*
 
 ---
 

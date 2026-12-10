@@ -7,7 +7,7 @@ authors:
     website: "https://www.konacn.com/"
     city: "Nanchang"
     country: CN
-repository-code: "https://github.com/kona-fishing-hooks/kona-hookscan"
+repository-code: "https://github.com/kona-hooks/kona-hookscan"
 url: "https://www.konacn.com/oem-odm/"
 license: "MIT AND CC-BY-4.0"
 version: "0.1.0-beta"

@@ -6,7 +6,7 @@
 
 ## 第一步：在刚注册的 KONA GitHub 账号下新建 Public 仓库
 
-1. 登录你新注册的 KONA GitHub 账号，点击右上角 **`+` → `New repository`**（或先建 `kona-fishing-hooks` 组织后再建仓库）：
+1. 登录你新注册的 KONA GitHub 账号，点击右上角 **`+` → `New repository`**（或先建 `kona-hooks` 组织后再建仓库）：
    - **Repository name**：`kona-hookscan`
    - **Description**：`Pure-browser mobile fishing hook optical identifier & global ISO CR80 bank-card caliper (Beta v0.1.0) · 100% on-device CV, zero photo upload.`
    - **Visibility**：选择 **`Public`**（Free 账号即可免费启用 GitHub Pages）
@@ -16,15 +16,15 @@
 
 ## 第二步：一键推送本仓库至 GitHub
 
-如果新账号用户名或组织名就是 `kona-fishing-hooks`，直接运行：
+如果新账号用户名或组织名就是 `kona-hooks`，直接运行：
 
 ```bash
 cd ./kona-hookscan
-git remote add origin https://github.com/kona-fishing-hooks/kona-hookscan.git
+git remote add origin https://github.com/kona-hooks/kona-hookscan.git
 git push -u origin main
 ```
 
-> 如果你的新用户名/组织名不是 `kona-fishing-hooks`（例如叫 `kona-hooks`），推送前先把 URL 中的 `kona-fishing-hooks` 换成你的实际用户名即可。
+> 如果你的新用户名/组织名不是 `kona-hooks`（例如叫 `kona-hooks`），推送前先把 URL 中的 `kona-hooks` 换成你的实际用户名即可。
 
 ---
 
