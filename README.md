@@ -12,6 +12,18 @@ Built and open-sourced by [**JiangXi KONA Industrial Co., Ltd.**](https://www.ko
 
 ---
 
+<!-- KONA-MEDIA-SHOWCASE -->
+## Live Beta Preview & Video Demo
+
+[![Watch KONA-10 HookScan Photo Caliper Demo](assets/video-demo-poster.png)](https://youtube.com/shorts/Y_QYfgjltnk)
+
+> **Video Walkthrough**: [Watch on YouTube Shorts (`@KONAHooks`) ↗](https://youtube.com/shorts/Y_QYfgjltnk) · [Direct MP4 Stream (`konacn.com`) ↗](https://www.konacn.com/assets/shorts2026/kona10-hookscan-photo-caliper.mp4)
+
+| Desktop Web App (`1280×720`) | Mobile Camera View (`390×844`) |
+| :---: | :---: |
+| ![Desktop Preview](assets/preview-desktop.png) | <img src="assets/preview-mobile.png" alt="Mobile Preview" width="240" /> |
+
+
 ## Visual Preview
 
 | Mobile Scanner (`390×844` Edge-to-Edge Viewport) | Desktop QR Companion + Phone Preview |

@@ -5,6 +5,18 @@
 
 ---
 
+<!-- KONA-MEDIA-SHOWCASE -->
+## 在线界面预览与实操演示视频
+
+[![观看 KONA-10 HookScan 拍照测钩与 118 款型号识别演示](assets/video-demo-poster.png)](https://youtube.com/shorts/Y_QYfgjltnk)
+
+> **演示视频**：[YouTube Shorts 观看 ↗](https://youtube.com/shorts/Y_QYfgjltnk) ｜ [官网直连 MP4 观看（无需翻墙）↗](https://www.konacn.com/assets/shorts2026/kona10-hookscan-photo-caliper.mp4)
+
+| 桌面端界面（`1280×720`） | 手机端拍照识别界面（`390×844`） |
+| :---: | :---: |
+| ![桌面端预览](assets/preview-desktop.png) | <img src="assets/preview-mobile.png" alt="手机端预览" width="240" /> |
+
+
 ## 核心特性
 
 1. **零上传 · 隐私安全**：所有图像处理和轮廓比对均在用户手机或电脑浏览器内存中完成（约 `15–50 ms`），**无任何后台上传接口，不保存任何客户照片**。
